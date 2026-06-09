@@ -1,0 +1,1214 @@
+## DEDE: Comprehensive Project Description
+
+### **Project Overview**
+
+**DEDE** is a content creation and sharing platform designed specifically for Nigerian audiences. It enables users to discover, create, and automatically share culturally-resonant posts to their WhatsApp and Telegram status updates. The platform leverages AI agents to generate 500+ new posts daily, combines HTML/CSS rendering with screenshot automation, and provides performance analytics for user-generated content. Users can access the platform through either a traditional Vite-based web application or directly within Telegram via a Telegram Mini App (TMA).
+
+---
+
+## **Core Vision & Use Cases**
+
+### **Primary User Journey**
+
+A user in Nigeria wakes up, opens Telegram, taps the DEDE bot's "Open DEDE" button, logs in instantly via Telegram authentication (no email needed), and browses through 500+ freshly curated Nigerian-themed posts. They scroll through content about local politics, relationship humor, hustling motivation, and relatable daily observations—all written in either Pidgin English or standard English. They see a post that resonates, tap "Post Now," and within seconds it appears on their WhatsApp status and Telegram story without leaving the app. Later, they check the "Performance" tab to see how many people viewed their post.
+
+Alternatively, an entrepreneurial user wants to create custom content to promote their side hustle. They use DEDE's "AI-Assisted Creation" feature, describe what they want ("A motivational post about grinding in this economy with a professional photo"), select the Pidgin vibe, and choose a 9:16 aspect ratio. The AI generates HTML/CSS, fetches a watermark-free image, combines them, and displays a preview. The user loves it, posts it, and DEDE automatically uploads it to their WhatsApp and Telegram status.
+
+### **Secondary Use Case: Automated Content Publishing**
+
+A micro-influencer or content creator enables DEDE's "Auto-Publish" feature. They set rules: "Post one new Nigerian-vibe meme daily at 9 PM, alternating between Pidgin and English." DEDE's OpenClaw agent automatically selects from the daily 500-post library, schedules it, and publishes to the user's connected WhatsApp and Telegram accounts without any manual intervention.
+
+---
+
+## **Platform Architecture & Components**
+
+### **Frontend Layer**
+
+The platform has **two parallel frontends** serving different user contexts:
+
+#### **1. Vite Web Application (`dede-frontend`)**
+
+Deployed on **Vercel**, this is the traditional browser-based interface built with React/Vue and Vite. It's fully responsive and works on desktop, tablet, and mobile devices.
+
+**Key Screens & Features:**
+
+- **Authentication Portal**
+  - Email/password registration and login
+  - Two-factor authentication (OTP via SMS or email)
+  - Social login integration (optional: Google, Apple)
+  - Subscription plan selection before onboarding
+  - 14-day free trial automatic enrollment
+
+- **Main Content Feed Dashboard**
+  - Infinite-scroll grid or carousel displaying 500+ daily posts
+  - **Filters & Sorting:**
+    - By vibe (Pidgin / English)
+    - By category (Politics, Humor, Motivation, Relationships, Quotes, News, etc.)
+    - By creation date (newest first, most popular, trending)
+    - By aspect ratio (9:16, 1:1, 16:9)
+  - **Post Preview Cards** showing:
+    - Thumbnail screenshot of rendered post
+    - Vibe badge (e.g., "Pidgin Energy")
+    - Category label
+    - Brief description or text snippet
+  - **Quick Actions:**
+    - Hover/modal to view full-size preview
+    - "Post Now" button (redirects to posting options)
+    - "Download" button (saves JPEG to device)
+    - "Save for Later" button (adds to favorites)
+
+- **Content Creation Suite** — Three distinct creation pathways:
+
+  **Type 1: Browse & Select Pre-Generated Posts**
+  - Users scroll through the 500-post daily library
+  - Click "Post Now" on any post
+  - System generates a screenshot (if not already cached) and prepares for posting
+
+  **Type 2: AI-Assisted Custom Creation**
+  - Form with multiple input fields:
+    - **Text Input:** Describe the post idea ("Make a funny post about Nigerian traffic")
+    - **Image Assets:**
+      - Option A: Upload image from device
+      - Option B: Let AI fetch image (system searches Unsplash/Pexels for relevant, watermark-free images)
+      - Option C: Use brand logo if user has uploaded one
+    - **Vibe Selector:** Radio buttons or dropdown for "Pidgin" or "English"
+    - **Aspect Ratio Picker:** 9:16 (story), 1:1 (feed), 16:9 (landscape)
+    - **Sample Reference:** Show 3-5 example posts in the chosen vibe/category for inspiration
+  - User submits form
+  - Backend sends request to OpenClaw agent for generation
+  - AI returns:
+    - HTML template
+    - CSS styling
+    - Generated text in chosen vibe
+    - Image with proper watermark placement
+  - **Live Preview:** User sees rendered post in real-time
+  - **Edit Options:** Minor text adjustments, reposition watermark, change colors
+  - **Generate Screenshot:** System converts HTML/CSS to JPEG using Puppeteer
+  - **Post or Download:** User chooses to post immediately or save for later
+
+  **Type 3: Ad Creation for WhatsApp/Telegram Status**
+  - Form for creating promotional posts
+  - **Link Input:** Paste a URL (e.g., affiliate link, product page, Gumroad link)
+  - **Preview Type Selection:**
+    - Option A: Auto-generated OG image (uses `og:image` and `og:title` from URL)
+    - Option B: Custom HTML/CSS design with link preview overlay
+  - **Branding:** Apply user's logo as watermark
+  - **CTA Button:** "Post to Status" or "Download as Image"
+  - When posted, system generates both image and rich preview (if platform supports it)
+
+- **Account Management Dashboard**
+  - **Profile Section:**
+    - Avatar/profile picture (from Telegram or uploaded)
+    - Username display
+    - Email (for web-based accounts)
+    - Telegram username (for TMA users)
+  - **Brand Management:**
+    - Logo upload area
+    - Logo preview
+    - "Apply to all posts" toggle (auto-watermarks all future posts)
+  - **Connected Accounts:**
+    - WhatsApp connection status (phone number, last sync)
+    - Telegram connection status (username, last sync)
+    - "Disconnect" buttons for each
+    - "Reconnect/Authenticate" buttons if sync fails
+  - **Subscription & Billing:**
+    - Current plan display (e.g., "Monthly - ₦10,000")
+    - Next billing date
+    - Auto-renewal toggle
+    - "Upgrade Plan" button
+    - "Renew Subscription" button
+    - Payment history table (date, amount, reference, status)
+  - **Automation Rules (for auto-publishing):**
+    - Enable/disable toggle
+    - Posting frequency (Daily, Twice Daily, Weekly)
+    - Preferred time of day (dropdown or time picker)
+    - Vibe preference (Pidgin/English/Mix)
+    - Category filters (checkboxes for Politics, Humor, etc.)
+    - Target platform (WhatsApp only, Telegram only, Both)
+    - "Save Rules" and "Test" buttons
+
+- **Performance & Analytics Dashboard**
+  - **Overview Stats:**
+    - Total posts shared (this month, all-time)
+    - Total views across all posts
+    - Average engagement rate
+  - **Post Performance Table:**
+    - Columns: Post thumbnail, posted date, platform(s), views, shares/saves, status
+    - Filterable by date range, platform, vibe
+    - Click row to see detailed analytics for that post
+  - **Post Detail View:**
+    - Full screenshot of post
+    - Posted date & time
+    - Views over time (line chart)
+    - Engagement breakdown (views, shares, saved, comments)
+    - Platform performance (e.g., "80 views on WhatsApp, 45 on Telegram")
+  - **Charts & Trends:**
+    - Views per day (line chart, last 30 days)
+    - Top-performing categories (bar chart)
+    - Vibe performance (Pidgin vs English comparison)
+    - Best posting times (heatmap)
+
+---
+
+#### **2. Telegram Mini App (`dede-tma`)**
+
+Deployed on **Vercel**, this is a lightweight, Telegram-optimized interface embedded within the Telegram app itself. It uses the official **Telegram Web Apps SDK** and communicates with the same backend as the web app.
+
+**Authentication Flow:**
+- User sends `/start` to DEDE bot
+- Bot displays button: "🚀 Open DEDE"
+- Clicking opens TMA full-screen within Telegram
+- TMA SDK auto-detects user via `Telegram.WebApp.initDataUnsafe.user`
+- No email/password needed—authentication happens automatically via Telegram's secure mechanism
+- Backend verifies signature, checks if user exists, creates account if new
+- JWT token stored locally for API requests
+
+**Key Screens & Features:**
+
+- **Streamlined Content Feed**
+  - Vertical swipe interface (like TikTok/Instagram Reels)
+  - Each post displays as full-screen card
+  - Tap to pause, swipe for next
+  - Three buttons at bottom: Share, Download, Post Now
+  - Minimal filters (vibe + category only, no advanced sorting)
+
+- **Quick Post Creation**
+  - Simplified form (fewer options than web app to suit mobile)
+  - Text input + vibe selector only (AI handles image fetching)
+  - Generate → Preview → Post
+  - Live screenshot update as user types
+
+- **One-Tap Posting**
+  - "Post Now" button triggers immediate posting to WhatsApp + Telegram
+  - No intermediate confirmation (UX optimized for speed)
+  - Success toast notification
+
+- **Mini Account Settings**
+  - Username display
+  - Connected platforms status
+  - Current subscription tier
+  - Quick link to full settings on web app
+  - "Manage on Desktop" CTA for complex tasks
+
+- **Performance Quick Stats**
+  - Last 3 posts with view counts
+  - Total views badge
+  - Tap to open full analytics on web app
+
+**Telegram Bot Integration:**
+
+The DEDE Telegram bot (`@dede_bot`) serves as an entry point and provides quick shortcuts:
+
+- `/start` — Opens TMA with onboarding flow
+- `/feed` — Sends latest 3 posts as photos (without TMA)
+- `/create` — Quick link to creation interface in TMA
+- `/account` — Opens account settings in TMA
+- `/help` — Shows available commands and features
+- `/status` — Displays subscription status and trial days remaining
+
+**Inline Buttons & Deep Linking:**
+- When posting, bot can send confirmation message with "View Analytics" button
+- Button links to specific post analytics in TMA
+- Auto-posting notifications include "View on DEDE" buttons
+
+---
+
+### **Backend Services**
+
+#### **Core API Server** (Node.js + Express)
+
+Deployed on **Railway**, serves as the single source of truth for both frontends.
+
+**Database: PostgreSQL**
+
+Comprehensive relational schema:
+
+- **`users` table:**
+  - id (UUID), email, password_hash, telegram_id, telegram_username, telegram_first_name, telegram_photo_url
+  - username, display_name, brand_logo_url, brand_logo_public_id (for Cloudinary)
+  - subscription_tier (trial, monthly, 2month, 3month, 6month, yearly)
+  - subscription_start_date, subscription_end_date, auto_renewal_enabled
+  - trial_used, trial_start_date, trial_end_date
+  - whatsapp_connected, telegram_connected
+  - auth_method (email, telegram, google, apple)
+  - paystack_customer_id, last_payment_reference
+  - created_at, updated_at
+
+- **`content` table:**
+  - id (UUID), title, description, body_text
+  - html_template, css_styling
+  - image_urls (JSON array of URLs)
+  - vibe (pidgin, english, mix)
+  - category (politics, humor, motivation, relationships, quotes, news, other)
+  - aspect_ratio (9:16, 1:1, 16:9)
+  - created_by_agent (boolean, true if generated by OpenClaw)
+  - created_by_user_id (nullable UUID, refs users)
+  - is_ad (boolean)
+  - is_ai_generated (boolean)
+  - og_image_url (for ad posts)
+  - og_gif_url (for animated ads)
+  - screenshot_url (cached JPEG on Cloudinary)
+  - screenshot_generated_at
+  - status (draft, published, archived)
+  - created_at, published_at, views (INT counter)
+
+- **`user_content` table:**
+  - id (UUID), user_id (UUID refs users), content_id (UUID refs content)
+  - interaction_type (viewed, shared, downloaded, posted, saved)
+  - posted_to_platform (whatsapp, telegram, both)
+  - posted_at (timestamp)
+  - posted_message_id (for tracking on platform)
+  - screenshot_generated (boolean)
+  - screenshot_url (user-specific, with their logo)
+  - created_at, updated_at
+
+- **`subscriptions` table:**
+  - id (UUID), user_id (UUID refs users)
+  - plan (monthly, 2month, 3month, 6month, yearly)
+  - amount_in_naira (INT)
+  - duration_months (INT)
+  - paystack_reference (for tracking), paystack_customer_id
+  - status (pending, successful, failed, cancelled, refunded)
+  - started_at, expires_at
+  - auto_renewal_enabled
+  - created_at, cancelled_at
+
+- **`whatsapp_accounts` table:**
+  - id (UUID), user_id (UUID refs users)
+  - phone_number, display_name
+  - connection_method (baileys, whatsapp-web-api, official-business-api)
+  - auth_token (encrypted)
+  - session_data (encrypted, for Baileys persistence)
+  - status (connected, disconnected, error, expired)
+  - last_sync_at
+  - created_at, updated_at
+
+- **`telegram_accounts` table:**
+  - id (UUID), user_id (UUID refs users)
+  - chat_id (user's Telegram chat ID)
+  - username, first_name, last_name
+  - auth_token (bot token, encrypted)
+  - bot_username (which bot is connected)
+  - status (connected, disconnected, error)
+  - last_sync_at
+  - created_at, updated_at
+
+- **`automation_rules` table:**
+  - id (UUID), user_id (UUID refs users)
+  - enabled (boolean)
+  - posting_frequency (daily, twice_daily, every_3_hours, weekly)
+  - preferred_time_of_day (JSON: {hour: 9, minute: 0, timezone: 'Africa/Lagos'})
+  - vibe_preference (pidgin, english, mix, random)
+  - category_filters (JSON array: ['humor', 'motivation'])
+  - excluded_categories (JSON array)
+  - auto_post_platform (whatsapp, telegram, both)
+  - include_trending_only (boolean)
+  - created_at, updated_at, last_executed_at
+
+- **`performance_events` table:**
+  - id (UUID), user_content_id (UUID refs user_content)
+  - event_type (view, share, save, click, reaction)
+  - platform (whatsapp, telegram, website)
+  - source_user_id (nullable, for tracking who interacted)
+  - metadata (JSON: {reaction_type, share_count, etc.})
+  - created_at
+
+- **`payment_transactions` table:**
+  - id (UUID), user_id (UUID refs users)
+  - subscription_id (UUID refs subscriptions)
+  - amount_in_naira (INT), currency ('NGN')
+  - payment_method (paystack_transfer, paystack_card, dedicated_account)
+  - paystack_reference, paystack_authorization
+  - dedicated_account_number (if using virtual account)
+  - status (pending, successful, failed, cancelled)
+  - initiated_at, completed_at
+  - created_at
+
+**API Endpoints:**
+
+- **Authentication:**
+  - `POST /auth/register` — Create account via email
+  - `POST /auth/login` — Email/password login
+  - `POST /auth/telegram` — Telegram Mini App authentication
+  - `POST /auth/verify-otp` — OTP verification
+  - `POST /auth/refresh-token` — JWT refresh
+  - `POST /auth/logout` — Clear session
+
+- **Content Retrieval:**
+  - `GET /content/feed` — Paginated daily post library (filters: vibe, category, aspect_ratio, sort)
+  - `GET /content/:id` — Fetch single post details
+  - `GET /content/trending` — Trending posts (by views, shares)
+  - `GET /content/saved` — User's saved posts
+
+- **Content Creation:**
+  - `POST /content/generate` — AI-assisted creation (calls OpenClaw agent)
+  - `POST /content/create-ad` — Ad/promotional post creation
+  - `POST /content/:id/screenshot` — Generate/regenerate screenshot with user's logo
+  - `POST /content/:id/download` — Download JPEG to user's device
+
+- **Posting & Sharing:**
+  - `POST /content/:id/post` — Post to WhatsApp/Telegram (main action)
+  - `POST /content/:id/download` — Download image to device
+  - `POST /content/:id/save` — Save for later
+  - `POST /content/:id/share` — Get shareable link (optional feature)
+
+-
+
+
+---
+
+## Dual Frontend (Vite Web + Telegram Mini App)
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    DEDE Dual Frontend                        │
+├─────────────────────────────┬───────────────────────────────┤
+│   Vite Web App              │   Telegram Mini App (TMA)      │
+│   (Browser-based)           │   (In-Telegram UI)            │
+│   - Full features           │   - Content browsing          │
+│   - Desktop/Mobile          │   - Quick posting             │
+│   - Email login             │   - Telegram-native auth      │
+└─────────────────────────────┴───────────────────────────────┘
+                           │
+        ┌──────────────────┼──────────────────┐
+        │                  │                  │
+        ▼                  ▼                  ▼
+┌──────────────────┐ ┌──────────────┐ ┌──────────────────┐
+│   DEDE Backend   │ │  OpenClaw    │ │  Telegram Bot    │
+│   (Node.js API)  │ │  (Agent      │ │  & Webhooks      │
+│   PostgreSQL     │ │   Workflows) │ │                  │
+└──────────────────┘ └──────────────┘ └──────────────────┘
+```
+
+---
+
+## Phase 1: Telegram Bot & TMA Setup
+
+### 1.1 Telegram Bot Configuration
+
+**Create a Telegram bot with BotFather:**
+1. Message `@BotFather` on Telegram
+2. `/newbot` → name "DEDE" → get token (e.g., `123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11`)
+3. `/setcommands` → register `/start`, `/help`, `/feed`, `/create`, `/account`
+4. `/setmenubutton` → set web app button
+
+**Store bot token securely in `.env`:**
+```
+TELEGRAM_BOT_TOKEN=123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11
+TELEGRAM_BOT_USERNAME=dede_bot
+TMA_URL=https://dede-tma.vercel.app
+```
+
+### 1.2 Telegram Mini App (TMA) Project Structure
+
+Create a **separate Vite project for TMA** (or separate folder in same repo):
+
+```
+dede-tma/
+├── src/
+│   ├── components/
+│   │   ├── AuthScreen.tsx
+│   │   ├── ContentFeed.tsx
+│   │   ├── CreatePost.tsx
+│   │   ├── AccountSettings.tsx
+│   │   └── PerformanceStats.tsx
+│   ├── pages/
+│   │   ├── index.tsx (entry point)
+│   │   └── loading.tsx
+│   ├── services/
+│   │   ├── telegram-api.ts (TMA SDK)
+│   │   └── backend-api.ts (shared API service)
+│   ├── hooks/
+│   │   └── useTelegramAuth.ts
+│   ├── App.tsx
+│   └── main.tsx
+├── public/
+│   ├── manifest.json (TMA manifest)
+│   └── favicon.ico
+├── vite.config.ts
+├── tsconfig.json
+└── package.json
+```
+
+---
+
+## Phase 2: Telegram Authentication Flow
+
+### 2.1 TMA Authentication with Telegram WebApp SDK
+
+**`dede-tma/src/hooks/useTelegramAuth.ts`** — Telegram login integration
+
+```typescript
+import { useEffect, useState } from 'react';
+
+interface TelegramUser {
+  id: number;
+  is_bot: boolean;
+  first_name: string;
+  last_name?: string;
+  username: string;
+  language_code?: string;
+  is_premium?: boolean;
+  photo_url?: string;
+  auth_date: number;
+  hash: string;
+}
+
+export function useTelegramAuth() {
+  const [user, setUser] = useState<TelegramUser | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    // Declare Telegram Web App type
+    declare global {
+      interface Window {
+        Telegram: {
+          WebApp: {
+            initData: string;
+            initDataUnsafe: { user: TelegramUser };
+            ready: () => void;
+            expand: () => void;
+            onEvent: (eventType: string, callback: () => void) => void;
+          };
+        };
+      }
+    }
+
+    const script = document.createElement('script');
+    script.src = 'https://telegram.org/js/telegram-web-app.js';
+    script.async = true;
+
+    script.onload = () => {
+      const webApp = window.Telegram.WebApp;
+      webApp.ready();
+      webApp.expand();
+
+      const telegramUser = webApp.initDataUnsafe?.user;
+
+      if (telegramUser) {
+        setUser(telegramUser);
+        // Verify with backend
+        verifyTelegramAuth(webApp.initData, telegramUser);
+      } else {
+        setError('Unable to retrieve Telegram user data');
+      }
+
+      setLoading(false);
+    };
+
+    script.onerror = () => {
+      setError('Failed to load Telegram SDK');
+      setLoading(false);
+    };
+
+    document.body.appendChild(script);
+
+    return () => {
+      if (script.parentNode) {
+        script.parentNode.removeChild(script);
+      }
+    };
+  }, []);
+
+  return { user, loading, error };
+}
+
+async function verifyTelegramAuth(
+  initData: string,
+  user: TelegramUser
+) {
+  try {
+    const response = await fetch('https://dede-api.vercel.app/auth/telegram', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        initData,
+        telegramUserId: user.id,
+        username: user.username || `user_${user.id}`,
+        firstName: user.first_name,
+        lastName: user.last_name || '',
+        photoUrl: user.photo_url,
+      }),
+    });
+
+    const { token, user: dbUser } = await response.json();
+
+    // Store JWT token for subsequent API calls
+    localStorage.setItem('authToken', token);
+    localStorage.setItem('user', JSON.stringify(dbUser));
+
+    return { token, user: dbUser };
+  } catch (err) {
+    console.error('Telegram auth verification failed:', err);
+    throw err;
+  }
+}
+```
+
+### 2.2 TMA Entry Point & Auth Screen
+
+**`dede-tma/src/App.tsx`**
+
+```typescript
+import { useTelegramAuth } from './hooks/useTelegramAuth';
+import AuthScreen from './components/AuthScreen';
+import MainApp from './pages/MainApp';
+
+export default function App() {
+  const { user, loading, error } = useTelegramAuth();
+
+  if (loading) {
+    return <LoadingScreen />;
+  }
+
+  if (error || !user) {
+    return <AuthScreen error={error} />;
+  }
+
+  // User authenticated via Telegram
+  return <MainApp telegramUser={user} />;
+}
+```
+
+**`dede-tma/src/components/AuthScreen.tsx`** — First-time setup
+
+```typescript
+import { useState } from 'react';
+
+interface AuthScreenProps {
+  error?: string | null;
+}
+
+export default function AuthScreen({ error }: AuthScreenProps) {
+  const [agreedToTerms, setAgreedToTerms] = useState(false);
+
+  return (
+    <div className="auth-container">
+      <div className="auth-header">
+        <h1>Welcome to DEDE 🚀</h1>
+        <p>Create and share Nigerian vibes to your WhatsApp & Telegram</p>
+      </div>
+
+      <div className="auth-body">
+        {error && <div className="error-banner">{error}</div>}
+
+        <div className="info-box">
+          <h3>What DEDE Does:</h3>
+          <ul>
+            <li>✅ Access 500+ daily Nigerian-vibe posts</li>
+            <li>✅ Create custom posts with AI help</li>
+            <li>✅ Auto-post to your WhatsApp & Telegram status</li>
+            <li>✅ Track post performance</li>
+          </ul>
+        </div>
+
+        <div className="pricing-preview">
+          <h3>Plans Start at ₦10,000/month</h3>
+          <p>14-day free trial • No credit card needed</p>
+        </div>
+
+        <label className="terms-checkbox">
+          <input
+            type="checkbox"
+            checked={agreedToTerms}
+            onChange={(e) => setAgreedToTerms(e.target.checked)}
+          />
+          <span>I agree to Terms & Privacy Policy</span>
+        </label>
+
+        <button
+          className="continue-btn"
+          disabled={!agreedToTerms}
+          onClick={() => window.location.href = '/setup'}
+        >
+          Continue with Telegram
+        </button>
+      </div>
+    </div>
+  );
+}
+```
+
+---
+
+## Phase 3: Backend Updates for Telegram Auth
+
+### 3.1 Update User Schema
+
+**`database/migrations/add-telegram-fields.sql`**
+
+```sql
+-- Add Telegram fields to users table
+ALTER TABLE users ADD COLUMN IF NOT EXISTS telegram_id BIGINT UNIQUE;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS telegram_username VARCHAR(100);
+ALTER TABLE users ADD COLUMN IF NOT EXISTS telegram_first_name VARCHAR(100);
+ALTER TABLE users ADD COLUMN IF NOT EXISTS telegram_photo_url TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS auth_method VARCHAR(50); -- 'email', 'telegram'
+
+-- Update unique constraint to allow one email OR one telegram_id
+CREATE UNIQUE INDEX idx_users_email_or_telegram 
+ON users (email) WHERE email IS NOT NULL;
+```
+
+### 3.2 Telegram Auth Endpoint
+
+**`api/routes/auth.ts`** — Add Telegram authentication
+
+```typescript
+import crypto from 'crypto';
+import jwt from 'jsonwebtoken';
+
+// Verify Telegram init data signature
+function verifyTelegramAuth(initData: string, botToken: string): boolean {
+  const urlParams = new URLSearchParams(initData);
+  const hash = urlParams.get('hash');
+
+  if (!hash) return false;
+
+  // Remove hash from params for verification
+  urlParams.delete('hash');
+
+  // Sort params and create data check string
+  const dataCheckString = Array.from(urlParams)
+    .sort(([keyA], [keyB]) => keyA.localeCompare(keyB))
+    .map(([key, value]) => `${key}=${value}`)
+    .join('\n');
+
+  // Create HMAC SHA256
+  const secretKey = crypto
+    .createHash('sha256')
+    .update(botToken)
+    .digest();
+
+  const computedHash = crypto
+    .createHmac('sha256', secretKey)
+    .update(dataCheckString)
+    .digest('hex');
+
+  return computedHash === hash;
+}
+
+router.post('/telegram', async (req, res) => {
+  try {
+    const { initData, telegramUserId, username, firstName, lastName, photoUrl } = req.body;
+
+    // Verify Telegram init data
+    const isValid = verifyTelegramAuth(initData, process.env.TELEGRAM_BOT_TOKEN!);
+    if (!isValid) {
+      return res.status(401).json({ error: 'Invalid Telegram authentication' });
+    }
+
+    // Check if user exists
+    let user = await db.query(
+      'SELECT * FROM users WHERE telegram_id = $1',
+      [telegramUserId]
+    );
+
+    if (user.rows.length === 0) {
+      // Create new user (automatically enrolled in 14-day trial)
+      const trialEndDate = new Date();
+      trialEndDate.setDate(trialEndDate.getDate() + 14);
+
+      const result = await db.query(
+        `INSERT INTO users (
+          telegram_id, telegram_username, telegram_first_name, 
+          telegram_photo_url, auth_method, subscription_tier,
+          trial_used, trial_start_date, trial_end_date, email
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+        RETURNING id, telegram_username, subscription_tier, trial_end_date`,
+        [
+          telegramUserId,
+          username,
+          firstName,
+          photoUrl,
+          'telegram',
+          'trial',
+          true,
+          new Date(),
+          trialEndDate,
+          `telegram_${telegramUserId}@dede.local` // Placeholder email
+        ]
+      );
+
+      user = result;
+    }
+
+    // Generate JWT token
+    const token = jwt.sign(
+      {
+        userId: user.rows[0].id,
+        telegramId: telegramUserId,
+        authMethod: 'telegram',
+      },
+      process.env.JWT_SECRET!,
+      { expiresIn: '30d' }
+    );
+
+    res.json({
+      token,
+      user: {
+        id: user.rows[0].id,
+        telegramUsername: user.rows[0].telegram_username,
+        subscriptionTier: user.rows[0].subscription_tier,
+        trialEndDate: user.rows[0].trial_end_date,
+      },
+    });
+  } catch (error) {
+    console.error('Telegram auth error:', error);
+    res.status(500).json({ error: 'Authentication failed' });
+  }
+});
+```
+
+---
+
+## Phase 4: Telegram Bot Command Handlers
+
+### 4.1 Bot Command Router
+
+**`bot/handlers/commands.ts`** — Handle `/start`, `/feed`, `/create`, etc.
+
+```typescript
+import TelegramBot from 'node-telegram-bot-api';
+
+const bot = new TelegramBot(process.env.TELEGRAM_BOT_TOKEN!, {
+  polling: true,
+});
+
+// /start command — redirect to TMA
+bot.onText(/\/start/, (msg) => {
+  const chatId = msg.chat.id;
+  const tmaUrl = process.env.TMA_URL!;
+
+  bot.sendMessage(
+    chatId,
+    '👋 Welcome to DEDE!\n\nTap the button below to open DEDE and start creating Nigerian vibes!',
+    {
+      reply_markup: {
+        inline_keyboard: [
+          [
+            {
+              text: '🚀 Open DEDE',
+              web_app: { url: `${tmaUrl}?chat_id=${chatId}` },
+            },
+          ],
+        ],
+      },
+    }
+  );
+});
+
+// /feed command — quick content preview
+bot.onText(/\/feed/, async (msg) => {
+  const chatId = msg.chat.id;
+
+  try {
+    // Fetch latest 3 posts from backend
+    const response = await fetch(
+      `https://dede-api.vercel.app/content/feed?limit=3`
+    );
+    const posts = await response.json();
+
+    for (const post of posts) {
+      bot.sendPhoto(chatId, post.screenshot_url, {
+        caption: `📱 ${post.title}\n\n${post.vibe.toUpperCase()}`,
+        reply_markup: {
+          inline_keyboard: [
+            [
+              {
+                text: '📲 Open in DEDE',
+                web_app: { url: `${process.env.TMA_URL}/post/${post.id}` },
+              },
+            ],
+          ],
+        },
+      });
+    }
+  } catch (error) {
+    bot.sendMessage(chatId, '❌ Could not fetch posts. Try again later.');
+  }
+});
+
+// /help command
+bot.onText(/\/help/, (msg) => {
+  const chatId = msg.chat.id;
+
+  bot.sendMessage(
+    chatId,
+    `
+📚 **DEDE Help**
+
+*Available Commands:*
+/start - Open DEDE app
+/feed - View latest posts
+/create - Create a new post
+/account - Manage your account
+/status - Check your subscription
+
+*Features:*
+✅ 500+ Nigerian posts daily
+✅ AI-powered content creation
+✅ Auto-post to WhatsApp & Telegram
+✅ Track post performance
+
+Need more help? Open DEDE to access full support.
+    `,
+    { parse_mode: 'Markdown' }
+  );
+});
+
+// Handle callback queries (button clicks from posts)
+bot.on('callback_query', async (query) => {
+  const chatId = query.message!.chat.id;
+  const data = query.data;
+
+  if (
+
+
+
+
+---
+
+## Phase 5: Backend API Development (Node.js)
+
+### 5.1 Database Schema (PostgreSQL)
+
+```sql
+-- Users Table
+CREATE TABLE users (
+  id UUID PRIMARY KEY,
+  email VARCHAR(255) UNIQUE NOT NULL,
+  password_hash VARCHAR(255),
+  username VARCHAR(100),
+  brand_logo_url TEXT,
+  subscription_tier VARCHAR(50),
+  subscription_start_date TIMESTAMP,
+  subscription_end_date TIMESTAMP,
+  trial_used BOOLEAN DEFAULT FALSE,
+  trial_start_date TIMESTAMP,
+  whatsapp_connected BOOLEAN DEFAULT FALSE,
+  telegram_connected BOOLEAN DEFAULT FALSE,
+  paystack_customer_id VARCHAR(255),
+  created_at TIMESTAMP DEFAULT NOW(),
+  updated_at TIMESTAMP DEFAULT NOW()
+);
+
+-- Content Table
+CREATE TABLE content (
+  id UUID PRIMARY KEY,
+  title VARCHAR(255),
+  html_template TEXT,
+  css_styling TEXT,
+  image_urls TEXT[], -- JSON array
+  vibe VARCHAR(50), -- 'pidgin', 'english'
+  category VARCHAR(50), -- 'politics', 'humor', 'motivation', etc.
+  aspect_ratio VARCHAR(20), -- '9:16', '1:1', etc.
+  created_by_agent BOOLEAN DEFAULT TRUE,
+  created_by_user_id UUID REFERENCES users(id),
+  is_ad BOOLEAN DEFAULT FALSE,
+  og_image_url TEXT,
+  og_gif_url TEXT,
+  created_at TIMESTAMP DEFAULT NOW(),
+  views INT DEFAULT 0
+);
+
+-- User Content Interactions
+CREATE TABLE user_content (
+  id UUID PRIMARY KEY,
+  user_id UUID REFERENCES users(id),
+  content_id UUID REFERENCES content(id),
+  status VARCHAR(50), -- 'selected', 'shared', 'downloaded', 'posted'
+  posted_to_platform VARCHAR(50), -- 'whatsapp', 'telegram', 'both'
+  posted_at TIMESTAMP,
+  posted_message_id VARCHAR(255), -- For tracking on platform
+  screenshot_generated BOOLEAN DEFAULT FALSE,
+  screenshot_url TEXT,
+  created_at TIMESTAMP DEFAULT NOW()
+);
+
+-- Subscriptions/Payments
+CREATE TABLE subscriptions (
+  id UUID PRIMARY KEY,
+  user_id UUID REFERENCES users(id),
+  plan VARCHAR(50),
+  amount_in_naira INT,
+  duration_months INT,
+  paystack_reference VARCHAR(255),
+  status VARCHAR(50), -- 'pending', 'successful', 'failed'
+  started_at TIMESTAMP,
+  expires_at TIMESTAMP,
+  created_at TIMESTAMP DEFAULT NOW()
+);
+
+-- WhatsApp Connected Accounts
+CREATE TABLE whatsapp_accounts (
+  id UUID PRIMARY KEY,
+  user_id UUID REFERENCES users(id),
+  phone_number VARCHAR(20),
+  display_name VARCHAR(100),
+  status_updates TEXT[], -- JSON array of status messages
+  auth_token VARCHAR(500),
+  created_at TIMESTAMP DEFAULT NOW()
+);
+
+-- Telegram Connected Accounts
+CREATE TABLE telegram_accounts (
+  id UUID PRIMARY KEY,
+  user_id UUID REFERENCES users(id),
+  chat_id VARCHAR(50),
+  username VARCHAR(100),
+  auth_token VARCHAR(500),
+  created_at TIMESTAMP DEFAULT NOW()
+);
+
+-- Automated Posting Rules
+CREATE TABLE automation_rules (
+  id UUID PRIMARY KEY,
+  user_id UUID REFERENCES users(id),
+  enabled BOOLEAN DEFAULT TRUE,
+  posting_frequency VARCHAR(50), -- 'daily', 'weekly', etc.
+  preferred_time_of_day VARCHAR(50),
+  vibe_preference VARCHAR(50),
+  category_filter VARCHAR(255),
+  auto_post_platform VARCHAR(50),
+  created_at TIMESTAMP DEFAULT NOW()
+);
+```
+
+### 5.2 Express API Server Structure
+
+**`api/routes/auth.ts`** — JWT authentication
+```typescript
+router.post('/register', registerController);
+router.post('/login', loginController);
+router.post('/verify-otp', verifyOTPController);
+router.post('/logout', authMiddleware, logoutController);
+router.post('/refresh-token', refreshTokenController);
+```
+
+**`api/routes/content.ts`** — Content management
+```typescript
+router.get('/feed', getContentFeedController);
+router.get('/:id', getContentByIdController);
+router.post('/generate', authMiddleware, generateContentController);
+router.post('/create-ad', authMiddleware, createAdController);
+router.post('/:id/post', authMiddleware, postContentController);
+```
+
+**`api/routes/user.ts`** — User account management
+```typescript
+router.get('/profile', authMiddleware, getProfileController);
+router.post('/upload-logo', authMiddleware, uploadLogoController);
+router.post('/connect-whatsapp', authMiddleware, connectWhatsAppController);
+router.post('/connect-telegram', authMiddleware, connectTelegramController);
+router.get('/performance', authMiddleware, getPerformanceController);
+```
+
+**`api/routes/billing.ts`** — Paystack integration
+```typescript
+router.get('/plans', getPlansController);
+router.post('/subscribe', authMiddleware, initiatePaymentController);
+router.post('/paystack-webhook', paystackWebhookController);
+```
+
+### 5.3 File Upload & Screenshot Service
+
+**`services/screenshot.ts`** — HTML → JPEG conversion
+```typescript
+import puppeteer from 'puppeteer';
+
+export async function generateScreenshot(
+  htmlContent: string,
+  cssContent: string,
+  filename: string,
+  aspectRatio: string
+): Promise<string> {
+  const browser = await puppeteer.launch();
+  const page = await browser.newPage();
+  
+  // Set viewport based on aspect ratio
+  const viewportMap = {
+    '9:16': { width: 1080, height: 1920 },
+    '1:1': { width: 1080, height: 1080 },
+    '16:9': { width: 1920, height: 1080 }
+  };
+  
+  await page.setViewport(viewportMap[aspectRatio]);
+  await page.setContent(`<style>${cssContent}</style>${htmlContent}`);
+  
+  const screenshotPath = `uploads/${filename}.jpeg`;
+  await page.screenshot({ path: screenshotPath, type: 'jpeg' });
+  
+  await browser.close();
+  
+  return screenshotPath;
+}
+```
+
+### 5.4 WhatsApp & Telegram Integration
+
+**`webhooks/whatsapp.ts`** — Receive status updates
+```typescript
+router.post('/whatsapp/webhook', (req, res) => {
+  const { phone_number, message_id, status } = req.body;
+  
+  // Update user_content table with actual status from WhatsApp
+  updateContentStatus(message_id, status);
+  
+  res.json({ success: true });
+});
+```
+
+**`services/messaging.ts`** — Send posts to platforms
+```typescript
+export async function postToWhatsApp(
+  userPhone: string,
+  screenshotPath: string,
+  authToken: string
+): Promise<void> {
+  // Use WhatsApp Business API or Baileys (WhatsApp Web automation)
+  // Upload screenshot to WhatsApp
+  // Post to user's status
+}
+
+export async function postToTelegram(
+  chatId: string,
+  screenshotPath: string,
+  authToken: string
+): Promise<void> {
+  // Use Telegram Bot API
+  const bot = new TelegramBot(authToken);
+  await bot.sendPhoto(chatId, fs.createReadStream(screenshotPath));
+}
+```
+
+---
+
+## Phase 6: OpenClaw Integration for AI Agent
+
+### 6.1 OpenClaw Architecture in DEDE
+
+**Deploy OpenClaw as a dedicated service** on Railway or Vercel (as a serverless function handler + background worker).
+
+**`openclaw-integration/agents/content-curator.md`** — Agent definition
+```markdown
+# Content Curator Agent
+
+## Purpose
+Generate 500 Nigerian-vibe posts daily with HTML/CSS rendering.
+
+## Capabilities
+- Web search for trending Nigerian topics
+- Image fetching (filtered for no watermarks)
+- HTML + CSS post generation
+- Scheduled posting via webhooks
+
+## Tools
+- `browser` — fetch trending content from Nigerian Twitter, Reddit, news sites
+- `canvas` — render HTML/CSS previews
+- `cron` — daily execution
+- `webhook` — send generated content to DEDE API
+
+## Daily Workflow
+1. Search for trending Nigerian topics (politics, humor, relationships, hustle)
+2. Fetch relevant images (Unsplash, Pexels for clean assets)
+3. Generate 500 posts:
+   - 250 HTML-rendered quote/text posts
+   - 150 meme-style posts (image + caption via CSS)
+   - 100 news digest posts
+4. Screenshot each post
+5. POST to `https://dede-api.vercel.app/agent/upload-content`
+```
+
+### 6.2 OpenClaw Skills for DEDE
+
+**`openclaw-integration/skills/nigerian-content/SKILL.md`**
+```markdown
+# Nigerian Content Generation Skill
+
+## Vibe Calibration
+- Pidgin English samples: "Babe, make I tell you...", "Wetin make you think..."
+- Standard English samples: "In this economy...", "Let's normalize..."
+- Local references: Naija politics, celebrities, current events
+
+## Content Categories
+- **Politics**: Local government drama, federal announcements
+- **Humor**: Relatable daily situations, Nigerian observations
+- **Motivation**: Hustling stories, entrepreneurship quotes
+- **Relationships**: Dating advice, marriage humor
+- **Short Talks**: Life lessons, Nigerian proverbs with modern twist
+
+## Image Sourcing
+- Search: "Nigerian", "Africa", "Lagos", "Hustle"
+- Filter: No watermarks, CC-0 or open-source
+- Store URLs in content record
+```
+
+### 6.3 OpenClaw Skill: HTML/CSS Post Generator
+
+**`openclaw-integration/skills/post-renderer/SKILL.md`**
+```markdown
+# Post Renderer Skill
+
+## Input
+- Content type (text, meme, quote)
+- Text content (pidgin/english)
+- Image URLs (optional)
+- Aspect ratio (9:16, 1:1, 16:9)
+- Brand logo URL (from user account)
+
+## Output
+- HTML template
+- CSS stylesheet
+- JSON metadata (vibe, category, etc.)
+- JPEG screenshot (via Puppeteer)
+
+## Template Examples
+
+### Quote Post (HTML)
+<div class="post-container">
+  <div class="quote-text">{{ content }}</div>
+  <div class="watermark">{{ brand_logo }}</div>
+</div>
+
+### Meme Post (HTML)
+<div class="meme-container">
+  <img src="{{ image_url }}" class="meme-image"/>
+  <div class="caption">{{ text_caption }}</div>
+  <div class="watermark">{{ brand_logo }}</div>
+</div>
+```
+
+### 6.4 Daily Content Generation Cron Job
+
+**`openclaw-integration/agents/daily-content-job.ts`** (runs in OpenClaw)
+```typescript
+// Registered as OpenClaw cron job
+export const dailyContentGeneration = {
+  schedule: '0 2 * * *', // 2 AM daily
+  agent: 'content-curator',
+  
+  async execute(context: AgentContext) {
+    // 1. Search for trending Nigerian topics
+    const trends = await context.tools.browser.search({
+      queries: [
+        'Nigeria trending Twitter',
+        'Nigerian humor today',
+        'Nigeria politics news',
+        'Nigerian relationship advice'
+      ]
+    });
+    
+    // 2. For each trend, generate 5-10 posts
+    const generatedPosts = [];
+    for (const trend of trends) {
+      const posts = await generatePostsForTrend(trend, context);
+      generatedPosts.push(...posts);
+    }
+    
+    // 3. Screenshot each post
+    for (const post of generatedPosts) {
+      const screenshot = await context.tools.canvas.

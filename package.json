@@ -1,0 +1,22 @@
+{
+  "name": "dede",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "shared/*",
+    "dede-api",
+    "dede-frontend",
+    "dede-tma",
+    "bot",
+    "openclaw-integration"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=dede-api & npm run dev --workspace=dede-frontend & npm run dev --workspace=dede-tma",
+    "build": "npm run build --workspaces",
+    "test": "npm run test --workspaces",
+    "lint": "npm run lint --workspaces"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
